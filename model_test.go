@@ -260,6 +260,7 @@ func TestInvalidInputAndLimits(t *testing.T) {
 		`{"version":1} {}`,
 		`{"version":1,"version":2}`,
 		`{"version":1,"Device":{"blocks":8}}`,
+		`{"version":1,"verſion":2}`,
 		strings.Repeat(" ", MaxScenarioBytes+1),
 	} {
 		if _, err := Decode(strings.NewReader(input)); err == nil {
@@ -294,6 +295,7 @@ func TestInvalidInputAndLimits(t *testing.T) {
 		`{"scenario":"test","after":0,"durable":null}`,
 		`{"scenario":"test","durable":[]}`,
 		`{"scenario":"test","after":0,"after":1,"durable":[]}`,
+		`{"ſcenario":"test","after":0,"durable":[]}`,
 	} {
 		if _, err := DecodeReceipt(strings.NewReader(input)); err == nil {
 			t.Fatal("accepted invalid receipt shape")

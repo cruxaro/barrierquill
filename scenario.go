@@ -138,7 +138,7 @@ func checkKeys(decoder *json.Decoder, depth int) error {
 				return err
 			}
 			key, ok := name.(string)
-			if !ok || key != strings.ToLower(key) || seen[key] {
+			if !ok || !asciiMember(key) || seen[key] {
 				return fmt.Errorf("repeated or invalid JSON member %q", name)
 			}
 			seen[key] = true
@@ -157,6 +157,18 @@ func checkKeys(decoder *json.Decoder, depth int) error {
 	}
 	_, err = decoder.Token()
 	return err
+}
+
+func asciiMember(key string) bool {
+	if key == "" {
+		return false
+	}
+	for i := 0; i < len(key); i++ {
+		if b := key[i]; b != '_' && (b < 'a' || b > 'z') {
+			return false
+		}
+	}
+	return true
 }
 
 func checkPath(name string) bool {
