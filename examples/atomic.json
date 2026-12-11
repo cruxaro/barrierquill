@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "ordering": "writeback",
+  "device": {"blocks": 16, "block_bytes": 4},
+  "initial": [{"path":"/settings","kind":"file","text":"old-mode"}],
+  "operations": [
+    {"op":"create","path":"/staged"},
+    {"op":"write","path":"/staged","text":"new-mode"},
+    {"op":"fsync","path":"/staged"},
+    {"op":"rename","path":"/staged","to":"/settings"},
+    {"op":"fsync-dir","path":"/"}
+  ],
+  "assert": [
+    {"id":"old-or-new","path":"/settings","kind":"file","versions":[{"text":"old-mode"},{"text":"new-mode"}]},
+    {"id":"durable-after-sync","from":5,"path":"/settings","kind":"file","versions":[{"text":"new-mode"}]}
+  ]
+}

@@ -1,0 +1,40 @@
+name: Verify
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    if: github.event.repository.private == false
+    strategy:
+      matrix:
+        os: [ubuntu-24.04, macos-15]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 8
+    env:
+      GOTOOLCHAIN: local
+      GOMAXPROCS: '2'
+      GOPROXY: 'off'
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16
+        with:
+          go-version: '1.27.5'
+          cache: false
+      - run: go test -p=1 -parallel=1 ./...
+      - run: go vet -p=1 ./...
+      - run: go test -p=1 -parallel=1 -run '^$' -fuzz FuzzDecodeScenario -fuzztime 2s .
+      - run: |
+          GOBIN="$RUNNER_TEMP" go install -p=1 -trimpath ./cmd/barrierquill
+          "$RUNNER_TEMP/barrierquill" explore examples/atomic.json
+          status=0
+          "$RUNNER_TEMP/barrierquill" explore examples/missing-file-sync.json || status=$?
+          test "$status" -eq 1
